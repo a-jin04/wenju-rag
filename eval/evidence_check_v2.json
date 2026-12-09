@@ -1,0 +1,261 @@
+{
+  "all_fragments_found": true,
+  "fragments": [
+    {
+      "id": "HX-Q01",
+      "source": "docs/quickstart.md",
+      "line_start": 457,
+      "line_end": 457,
+      "occurrences": 1,
+      "chars": 59
+    },
+    {
+      "id": "HX-Q01",
+      "source": "docs/timeouts.md",
+      "line_start": 3,
+      "line_end": 4,
+      "occurrences": 1,
+      "chars": 92
+    },
+    {
+      "id": "HX-Q02",
+      "source": "docs/timeouts.md",
+      "line_start": 45,
+      "line_end": 46,
+      "occurrences": 1,
+      "chars": 125
+    },
+    {
+      "id": "HX-Q02",
+      "source": "docs/exceptions.md",
+      "line_start": 12,
+      "line_end": 16,
+      "occurrences": 1,
+      "chars": 154
+    },
+    {
+      "id": "HX-Q03",
+      "source": "docs/resource-limits.md",
+      "line_start": 4,
+      "line_end": 5,
+      "occurrences": 1,
+      "chars": 115
+    },
+    {
+      "id": "HX-Q03",
+      "source": "docs/resource-limits.md",
+      "line_start": 6,
+      "line_end": 7,
+      "occurrences": 1,
+      "chars": 100
+    },
+    {
+      "id": "HX-Q03",
+      "source": "docs/resource-limits.md",
+      "line_start": 8,
+      "line_end": 8,
+      "occurrences": 1,
+      "chars": 112
+    },
+    {
+      "id": "HX-Q04",
+      "source": "docs/transports.md",
+      "line_start": 17,
+      "line_end": 17,
+      "occurrences": 1,
+      "chars": 431
+    },
+    {
+      "id": "HX-Q05",
+      "source": "docs/environment_variables.md",
+      "line_start": 41,
+      "line_end": 41,
+      "occurrences": 1,
+      "chars": 47
+    },
+    {
+      "id": "HX-Q06",
+      "source": "docs/ssl.md",
+      "line_start": 23,
+      "line_end": 23,
+      "occurrences": 1,
+      "chars": 109
+    },
+    {
+      "id": "HX-Q07",
+      "source": "docs/quickstart.md",
+      "line_start": 511,
+      "line_end": 512,
+      "occurrences": 1,
+      "chars": 189
+    },
+    {
+      "id": "HX-Q07",
+      "source": "docs/quickstart.md",
+      "line_start": 291,
+      "line_end": 291,
+      "occurrences": 1,
+      "chars": 102
+    },
+    {
+      "id": "HX-Q08",
+      "source": "docs/quickstart.md",
+      "line_start": 457,
+      "line_end": 457,
+      "occurrences": 1,
+      "chars": 59
+    },
+    {
+      "id": "HX-Q08",
+      "source": "docs/timeouts.md",
+      "line_start": 3,
+      "line_end": 4,
+      "occurrences": 1,
+      "chars": 92
+    },
+    {
+      "id": "HX-Q09",
+      "source": "docs/resource-limits.md",
+      "line_start": 4,
+      "line_end": 5,
+      "occurrences": 1,
+      "chars": 115
+    },
+    {
+      "id": "HX-Q09",
+      "source": "docs/resource-limits.md",
+      "line_start": 6,
+      "line_end": 7,
+      "occurrences": 1,
+      "chars": 100
+    },
+    {
+      "id": "HX-Q09",
+      "source": "docs/resource-limits.md",
+      "line_start": 8,
+      "line_end": 8,
+      "occurrences": 1,
+      "chars": 112
+    },
+    {
+      "id": "HX-Q10",
+      "source": "docs/quickstart.md",
+      "line_start": 378,
+      "line_end": 378,
+      "occurrences": 1,
+      "chars": 276
+    },
+    {
+      "id": "HX-Q11",
+      "source": "docs/ssl.md",
+      "line_start": 23,
+      "line_end": 23,
+      "occurrences": 1,
+      "chars": 109
+    },
+    {
+      "id": "HX-Q12",
+      "source": "docs/environment_variables.md",
+      "line_start": 41,
+      "line_end": 41,
+      "occurrences": 1,
+      "chars": 47
+    },
+    {
+      "id": "HX-Q13",
+      "source": "docs/transports.md",
+      "line_start": 17,
+      "line_end": 17,
+      "occurrences": 1,
+      "chars": 431
+    },
+    {
+      "id": "HX-Q14",
+      "source": "docs/timeouts.md",
+      "line_start": 57,
+      "line_end": 61,
+      "occurrences": 1,
+      "chars": 364
+    },
+    {
+      "id": "HX-Q15",
+      "source": "docs/troubleshooting.md",
+      "line_start": 30,
+      "line_end": 30,
+      "occurrences": 1,
+      "chars": 171
+    },
+    {
+      "id": "HX-Q15",
+      "source": "docs/troubleshooting.md",
+      "line_start": 32,
+      "line_end": 32,
+      "occurrences": 1,
+      "chars": 79
+    },
+    {
+      "id": "HX-Q16",
+      "source": "docs/timeouts.md",
+      "line_start": 48,
+      "line_end": 50,
+      "occurrences": 1,
+      "chars": 228
+    },
+    {
+      "id": "HX-Q16",
+      "source": "docs/timeouts.md",
+      "line_start": 51,
+      "line_end": 53,
+      "occurrences": 1,
+      "chars": 237
+    },
+    {
+      "id": "HX-Q17",
+      "source": "docs/exceptions.md",
+      "line_start": 9,
+      "line_end": 29,
+      "occurrences": 1,
+      "chars": 589
+    },
+    {
+      "id": "HX-Q17",
+      "source": "docs/quickstart.md",
+      "line_start": 499,
+      "line_end": 502,
+      "occurrences": 1,
+      "chars": 252
+    },
+    {
+      "id": "HX-Q17",
+      "source": "docs/quickstart.md",
+      "line_start": 522,
+      "line_end": 523,
+      "occurrences": 1,
+      "chars": 153
+    },
+    {
+      "id": "HX-Q18",
+      "source": "docs/transports.md",
+      "line_start": 307,
+      "line_end": 311,
+      "occurrences": 1,
+      "chars": 144
+    },
+    {
+      "id": "HX-Q20",
+      "source": "docs/quickstart.md",
+      "line_start": 457,
+      "line_end": 457,
+      "occurrences": 1,
+      "chars": 59
+    },
+    {
+      "id": "HX-Q20",
+      "source": "docs/timeouts.md",
+      "line_start": 3,
+      "line_end": 4,
+      "occurrences": 1,
+      "chars": 92
+    }
+  ]
+}

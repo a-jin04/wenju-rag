@@ -1,0 +1,179 @@
+.gradio-container:has(#wenju-header) {
+  --wenju-navy: #142b49;
+  --wenju-blue: #2458c7;
+  --wenju-ink: #182941;
+  --wenju-muted: #52657e;
+  --wenju-line: #d9e3ef;
+  --wenju-surface: #fff;
+  --wenju-canvas: #edf2f8;
+  --main-area-height: calc(100dvh - 174px);
+}
+
+.gradio-container:has(#wenju-header) {
+  --body-background-fill: var(--wenju-canvas);
+  --background-fill-primary: var(--wenju-canvas);
+  --background-fill-secondary: #f4f7fc;
+  --body-text-color: var(--wenju-ink);
+  --body-text-color-subdued: var(--wenju-muted);
+  --block-background-fill: var(--wenju-surface);
+  --border-color-primary: var(--wenju-line);
+  --button-primary-background-fill: var(--wenju-blue);
+  --button-primary-background-fill-hover: #1b469f;
+  --input-background-fill: var(--wenju-surface);
+  background: var(--wenju-canvas);
+}
+
+#wenju-header { padding: 0; border: 0; }
+.wenju-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 65px;
+  padding: 0 24px;
+  color: #fff;
+  background: var(--wenju-navy);
+  border-radius: 12px 12px 6px 6px;
+}
+.wenju-brand { display: flex; align-items: center; gap: 11px; }
+.wenju-wordmark { color: #fff; font-size: 24px; font-weight: 720; letter-spacing: .08em; }
+.wenju-header .wenju-tagline {
+  margin: 0;
+  padding-left: 17px;
+  border-left: 1px solid #57708d;
+  color: #ddebff;
+  font-size: 13px;
+}
+.wenju-mark {
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  border-radius: 9px;
+  background: #3671e8;
+}
+.wenju-mark i {
+  position: relative;
+  width: 16px;
+  height: 20px;
+  border: 2px solid #fff;
+  border-radius: 3px;
+}
+.wenju-mark i::before, .wenju-mark i::after {
+  position: absolute;
+  left: 3px;
+  width: 7px;
+  height: 2px;
+  border-radius: 1px;
+  background: #fff;
+  content: "";
+}
+.wenju-mark i::before { top: 5px; }
+.wenju-mark i::after { top: 10px; width: 5px; }
+
+.gradio-container:has(#wenju-header) .header-bar {
+  margin: 0 0 12px;
+  padding: 3px 10px;
+  background: var(--wenju-surface);
+  border: 1px solid var(--wenju-line);
+  border-radius: 7px;
+  overflow-x: auto;
+}
+.gradio-container:has(#wenju-header) .header-bar button.selected {
+  color: var(--wenju-blue);
+  box-shadow: inset 0 -2px var(--wenju-blue);
+}
+.gradio-container:has(#wenju-header) #toggle-dark-button {
+  position: fixed;
+  top: 32px;
+  right: 46px;
+  width: 34px !important;
+  min-width: 34px !important;
+  max-width: 34px;
+  padding: 0;
+  z-index: 3;
+  background: #263e5d !important;
+}
+.gradio-container:has(#wenju-header) #conv-settings-panel,
+.gradio-container:has(#wenju-header) #chat-area,
+.gradio-container:has(#wenju-header) #chat-info-panel {
+  min-width: 0;
+  padding: 12px;
+  background: var(--wenju-surface);
+  border: 1px solid var(--wenju-line);
+  border-radius: 10px;
+  box-shadow: 0 2px 6px #203d6410;
+}
+.gradio-container:has(#wenju-header) #conv-settings-panel {
+  flex: 0 0 240px !important;
+  min-width: 0 !important;
+}
+.gradio-container:has(#wenju-header) #chat-area { flex-basis: 360px; }
+.gradio-container:has(#wenju-header) #chat-info-panel { flex-basis: 286px; }
+.gradio-container:has(#wenju-header) #main-chat-bot { background: #fff; line-height: 1.65; }
+.gradio-container:has(#wenju-header) #chat-input textarea { min-height: 42px; }
+.gradio-container:has(#wenju-header) .message a.citation { color: var(--wenju-blue); font-weight: 650; text-decoration: underline; }
+.gradio-container:has(#wenju-header) #html-info-panel { overflow-wrap: anywhere; }
+.gradio-container:has(#wenju-header) #quick-file { height: 132px; }
+.wenju-empty-chat strong { color: var(--wenju-navy); font-size: 24px; }
+.wenju-empty-chat p { margin: 8px 0 0; color: var(--wenju-muted); }
+.wenju-empty-chat p:last-child { color: var(--wenju-blue); }
+.gradio-container:has(#wenju-header) #help-tab { width: min(100%, 980px); max-width: 100% !important; }
+.gradio-container:has(#wenju-header) #wenju-guide {
+  padding: clamp(20px, 4vw, 44px);
+  background: var(--wenju-surface);
+  border: 1px solid var(--wenju-line);
+  border-radius: 10px;
+  line-height: 1.75;
+}
+#wenju-guide h1, #wenju-guide h2 { color: var(--wenju-navy); }
+#wenju-guide h2 { padding-top: 12px; border-top: 1px solid var(--wenju-line); }
+#wenju-guide a { color: var(--wenju-blue); }
+#wenju-guide :is(th, td) { border-color: var(--wenju-line); }
+#wenju-guide th { background: #f0f5fc; }
+.gradio-container:has(#wenju-header) :is(#indices-tab, #resources-tab, #settings-tab) {
+  padding: 12px;
+  background: var(--wenju-surface);
+  border: 1px solid var(--wenju-line) !important;
+  border-radius: 10px;
+  max-width: min(100%, 1200px) !important;
+}
+.gradio-container:has(#wenju-header) #settings-tab { max-width: min(100%, 920px) !important; }
+
+.rag-trace-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.gradio-container .rag-trace-table :is(th, td) {
+  padding: 7px 5px;
+  border: 0;
+  border-bottom: 1px solid #dce5f1;
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+  overflow: visible;
+}
+.rag-trace-table th { color: #344a69; background: #f0f5fc; }
+.gradio-container .rag-trace-table :is(th, td):first-child {
+  width: 46%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.rag-trace-table td:nth-child(2), .rag-trace-table td:nth-child(3) { font-variant-numeric: tabular-nums; }
+.rag-trace-table .rag-trace-retained td { background: #edf4ff; }
+.rag-trace-table .rag-trace-ambiguous td { background: #fff6e3; }
+.rag-trace-detail summary { color: #234ea1; cursor: pointer; }
+.rag-trace-detail[open] summary { margin-bottom: 6px; }
+.rag-trace-detail dl { margin: 0; color: #344a69; }
+.rag-trace-detail dd { margin: 0 0 4px; }
+.rag-trace-detail p { margin: 6px 0; }
+
+@media (max-width: 1050px) {
+  .gradio-container:has(#wenju-header) #chat-area { flex-basis: 260px; }
+  .gradio-container:has(#wenju-header) #conv-settings-panel { flex-basis: 182px !important; }
+  .gradio-container:has(#wenju-header) #chat-info-panel { flex-basis: 280px; }
+}
+@media (max-width: 760px) {
+  .wenju-header { padding: 0 14px; }
+  .gradio-container:has(#wenju-header) #chat-area,
+  .gradio-container:has(#wenju-header) #chat-info-panel,
+  .gradio-container:has(#wenju-header) #conv-settings-panel { flex-basis: 100%; }
+  .gradio-container:has(#wenju-header) #conv-settings-panel { flex-basis: 100% !important; max-height: 230px !important; }
+  .gradio-container:has(#wenju-header) #chat-area { min-height: 460px; }
+}

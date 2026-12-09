@@ -1,0 +1,27 @@
+{
+  "question_set": "eval/httpx_questions_v2.jsonl",
+  "question_set_sha256": "387d20fddf6a2d5861e8f2466d7c6eb1b53be82713154aef2c8a4098626943d9",
+  "semantics": "Each group is one required fact. Within a group, any listed fragment index (OR) satisfies it. All groups must be covered (AND) for complete_fact. Questions with one group of alternatives are partial-evidence/equivalence cases.",
+  "groups": {
+    "HX-Q01": [[0, 1]],
+    "HX-Q02": [[0, 1]],
+    "HX-Q03": [[0], [1], [2]],
+    "HX-Q04": [[0]],
+    "HX-Q05": [[0]],
+    "HX-Q06": [[0]],
+    "HX-Q07": [[0, 1]],
+    "HX-Q08": [[0, 1]],
+    "HX-Q09": [[0], [1], [2]],
+    "HX-Q10": [[0]],
+    "HX-Q11": [[0]],
+    "HX-Q12": [[0]],
+    "HX-Q13": [[0]],
+    "HX-Q14": [[0]],
+    "HX-Q15": [[0], [1]],
+    "HX-Q16": [[0], [1]],
+    "HX-Q17": [[0, 1, 2]],
+    "HX-Q18": [[0]],
+    "HX-Q19": [],
+    "HX-Q20": [[0, 1]]
+  }
+}

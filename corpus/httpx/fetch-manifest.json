@@ -1,0 +1,95 @@
+{
+  "repo": "encode/httpx",
+  "release": "0.29.0",
+  "commit": "c894c553dbbc6ecc25843d9ea8159a1e826f01d3",
+  "fetched_at": "2026-12-07T08:49:27+08:00",
+  "files": [
+    {
+      "path": "docs/quickstart.md",
+      "saved_as": "corpus/httpx/docs/quickstart.md",
+      "bytes": 14706,
+      "sha256": "c911c7def119041a4ad2b436548eacc00a825ee5cb5c234b85a8e04c8da64811",
+      "permalink": "https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/docs/quickstart.md"
+    },
+    {
+      "path": "docs/advanced/clients.md",
+      "saved_as": "corpus/httpx/docs/clients.md",
+      "bytes": 11456,
+      "sha256": "fdbd23682e9e97b4b7362a45ce6e452980ccd529940ee3f8766f2b81858371d0",
+      "permalink": "https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/docs/advanced/clients.md"
+    },
+    {
+      "path": "docs/advanced/timeouts.md",
+      "saved_as": "corpus/httpx/docs/timeouts.md",
+      "bytes": 2763,
+      "sha256": "48959a587ecc6430f9051ab1b1c76fcebc3f3e95ec01199281aab813a2dcfaa1",
+      "permalink": "https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/docs/advanced/timeouts.md"
+    },
+    {
+      "path": "docs/advanced/resource-limits.md",
+      "saved_as": "corpus/httpx/docs/resource-limits.md",
+      "bytes": 596,
+      "sha256": "48463dfbcc09e28b174cf07695a937119da537436dc534421b64dcca7a024559",
+      "permalink": "https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/docs/advanced/resource-limits.md"
+    },
+    {
+      "path": "docs/advanced/transports.md",
+      "saved_as": "corpus/httpx/docs/transports.md",
+      "bytes": 14201,
+      "sha256": "55648dd15c551f151f538aa79c8d2934bb581528d85bcc0fe3d810ac4a5ca382",
+      "permalink": "https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/docs/advanced/transports.md"
+    },
+    {
+      "path": "docs/advanced/proxies.md",
+      "saved_as": "corpus/httpx/docs/proxies.md",
+      "bytes": 3563,
+      "sha256": "38f3be3b3babe015f9b9878c8ed207144e860a572b5c1dbf8eb7924d4a738960",
+      "permalink": "https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/docs/advanced/proxies.md"
+    },
+    {
+      "path": "docs/advanced/ssl.md",
+      "saved_as": "corpus/httpx/docs/ssl.md",
+      "bytes": 3623,
+      "sha256": "be16dfabdcdb5b1bd1081cf3302d232a22dc71065785d146ea202ac4a8fac591",
+      "permalink": "https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/docs/advanced/ssl.md"
+    },
+    {
+      "path": "docs/exceptions.md",
+      "saved_as": "corpus/httpx/docs/exceptions.md",
+      "bytes": 2112,
+      "sha256": "5e59ac5575373f359c45b8685cfb5813ba8d3a834052c7c0427789b32722324f",
+      "permalink": "https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/docs/exceptions.md"
+    },
+    {
+      "path": "docs/environment_variables.md",
+      "saved_as": "corpus/httpx/docs/environment_variables.md",
+      "bytes": 2844,
+      "sha256": "1eba9a41026ed8058802f50b4036685c205717690fcdc8b9588698671fafedaa",
+      "permalink": "https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/docs/environment_variables.md"
+    },
+    {
+      "path": "docs/logging.md",
+      "saved_as": "corpus/httpx/docs/logging.md",
+      "bytes": 3962,
+      "sha256": "45fa8302ac520253fd178e45d266c5e8557adce887b39ddb3aefb2ec6ef365a9",
+      "permalink": "https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/docs/logging.md"
+    },
+    {
+      "path": "docs/async.md",
+      "saved_as": "corpus/httpx/docs/async.md",
+      "bytes": 6416,
+      "sha256": "b0722b05e5b8aad6b2518fda345907092a5d4f11c337d50242f7a0a03e739e5b",
+      "permalink": "https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/docs/async.md"
+    },
+    {
+      "path": "docs/troubleshooting.md",
+      "saved_as": "corpus/httpx/docs/troubleshooting.md",
+      "bytes": 2150,
+      "sha256": "3a9f68c58a03575ac88ce94da22d2f7c93d2e88df54e7f9be1061ca6fafd3c96",
+      "permalink": "https://github.com/encode/httpx/blob/c894c553dbbc6ecc25843d9ea8159a1e826f01d3/docs/troubleshooting.md"
+    }
+  ],
+  "license": "BSD-3-Clause (see corpus/httpx/LICENSE.md)",
+  "source": "GitHub API contents endpoint at pinned commit; raw.githubusercontent.com was unreachable from this host.",
+  "notes": "Markdown docs only; images and linked external pages were not downloaded. release tag 0.29.0."
+}
