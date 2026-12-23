@@ -6,6 +6,8 @@
 
 [检索过程](#检索过程) · [评测与实现细节](docs/technical-notes.md) · [本机启动](#本机启动)
 
+> **[文据 Lite｜一次真实问答](wenju_lite/README.md#一次真实问答)**：用自制说明书实测一次 DeepSeek Flash，答出蓝键按住 4 秒、配对成功灯闪一次，两处都能回到原文。公开代码可无 Key 复跑检索、引文核对和脚本测试，不包含这次真实调用入口。下方仍是原 Kotaemon 网页版及其检索指标。
+
 ![文据的中文回答及两处行内引用，右栏高亮 HTTPX 原文](docs/images/chinese-qa.png)
 
 ## 核心实现
