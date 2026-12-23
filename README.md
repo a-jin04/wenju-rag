@@ -6,7 +6,7 @@
 
 [检索过程](#检索过程) · [评测与实现细节](docs/technical-notes.md) · [本机启动](#本机启动)
 
-> **[文据 Lite｜无 Key CLI 预览](wenju_lite/README.md)**：在 Windows 本地导入一份 Markdown，用脚本示例查看可回到原文的引文，并区分资料不足与执行失败。无需 Docker、Key 或服务。示例不是实时模型问答；下方旧版网页的能力和检索指标不适用于这个预览。
+> **[文据 Lite｜一次真实问答](wenju_lite/README.md#一次真实问答)**：用自制说明书实测一次 DeepSeek Flash，答出蓝键按住 4 秒、配对成功灯闪一次，两处都能回到原文。公开代码可无 Key 复跑检索、引文核对和脚本测试，不包含这次真实调用入口。下方仍是原 Kotaemon 网页版及其检索指标。
 
 ![文据的中文回答及两处行内引用，右栏高亮 HTTPX 原文](docs/images/chinese-qa.png)
 
