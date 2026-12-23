@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "source_sha256": "432e8a9b603bf57e1076cba9a3813b7240558d3e3efb214216b8ed70ed19b015",
+  "cases": [
+    {
+      "query": "How long do I hold the blue button to pair the Brooklamp S1 dial?",
+      "reply": {
+        "status": "answered",
+        "claims": [
+          {
+            "text": "Hold the blue button for 4 seconds.",
+            "citations": [
+              {
+                "evidence_id": "E1",
+                "quote": "Hold the blue button for 4 seconds, until the status light pulses twice."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "query": "Can the Brooklamp S1 dial pair with two lamps at the same time?",
+      "reply": {
+        "status": "insufficient_evidence",
+        "claims": []
+      }
+    },
+    {
+      "query": "How do I check the Brooklamp S1 battery level?",
+      "fault": "timeout"
+    }
+  ]
+}

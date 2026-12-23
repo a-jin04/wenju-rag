@@ -6,6 +6,8 @@
 
 [检索过程](#检索过程) · [评测与实现细节](docs/technical-notes.md) · [本机启动](#本机启动)
 
+> **[文据 Lite｜无 Key CLI 预览](wenju_lite/README.md)**：在 Windows 本地导入一份 Markdown，用脚本示例查看可回到原文的引文，并区分资料不足与执行失败。无需 Docker、Key 或服务。示例不是实时模型问答；下方旧版网页的能力和检索指标不适用于这个预览。
+
 ![文据的中文回答及两处行内引用，右栏高亮 HTTPX 原文](docs/images/chinese-qa.png)
 
 ## 核心实现
