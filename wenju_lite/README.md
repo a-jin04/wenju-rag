@@ -3,22 +3,25 @@
 把一份本机 Markdown 导入独立资料库，用命令行检索并核对原文。这里是 Windows / Python 3.10+
 标准库预览，不替换原 Kotaemon 网页版。
 
-## 一次真实问答
+## 一次真实手册问答
 
-在同一命令行入口的本机实验接入中，用自制的 Brooklamp S1 虚构说明书向 DeepSeek Flash 实际问了一次。
-下方是该次真实回件，不是脚本输出。**当前公开代码不包含该真实调用入口，不能在此仓库复跑这次生成。**
+在同一命令行入口的本机实验接入中，用 nice!nano 键盘控制器的官方手册向 DeepSeek Flash 问了一次。
+**下面是实际模型回件，不是脚本输出；公开代码不包含该次调用入口，不能在此仓库复跑真实生成。**
 
-**问题：** How long should I hold the blue button, and what does the lamp do to confirm the dial has paired?
+**问题：** After I enter the nice!nano bootloader, which USB drive should I look for, and where do I copy the .uf2 firmware file?
 
 **模型回答原句：**
 
-1. Hold the blue button for 4 seconds, until the status light pulses twice. [brooklamp-s1.md:14](examples/brooklamp-s1.md?plain=1#L14)
-2. The lamp flashes once to confirm the dial has paired. [brooklamp-s1.md:15](examples/brooklamp-s1.md?plain=1#L15)
+1. Look for a USB storage device named "NICENANO". [官方手册第 46 行](https://github.com/Nice-Keyboards/nice-keyboards-docs/blob/d7a84362d1e1cbcd3f93a1250807f35068ac4d44/docs/nice%21nano/getting_started.md?plain=1#L46)
+2. Copy the .uf2 firmware file to that storage device. [官方手册第 48 行](https://github.com/Nice-Keyboards/nice-keyboards-docs/blob/d7a84362d1e1cbcd3f93a1250807f35068ac4d44/docs/nice%21nano/getting_started.md?plain=1#L48)
 
-第一处引文是第 14 行整句；第二处的逐字短引是 “The lamp flashes once to confirm.”。两处同轮引文
-均读回冻结原文，人工核对了本题的两个结论。单题结果不代表整体问答准确率或资料外拒答。
+两处引文在同一次运行中逐字核回原文，人工复核了本题两个结论。仅验证一题，没有实际刷机，不代表整体准确率。
+
+资料：Nice Keyboards《Getting Started》[固定版原文](https://github.com/Nice-Keyboards/nice-keyboards-docs/blob/d7a84362d1e1cbcd3f93a1250807f35068ac4d44/docs/nice%21nano/getting_started.md)，Copyright (c) 2020 Nick Winans，[MIT 许可](https://github.com/Nice-Keyboards/nice-keyboards-docs/blob/d7a84362d1e1cbcd3f93a1250807f35068ac4d44/LICENSE)。本仓库只链接该手册，不分发它的正文。
 
 ## 无 Key 离线复跑
+
+下方使用自制的 Brooklamp S1 样例，与上面的真实手册是两份不同的资料。
 
 从本目录打开 PowerShell。第一次选择一个尚不存在的库目录。
 
