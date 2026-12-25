@@ -1,0 +1,20 @@
+# Local venv, wheel downloads, documents and runtime state.
+.venv/
+_deps/
+.wheelhouse/
+runs/
+localhost-port.txt
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.env
+.env.*
+*.py[cod]
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.wenju.zip
+*.log

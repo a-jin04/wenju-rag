@@ -8,6 +8,8 @@
 
 > **[文据 Lite｜一次真实手册问答](wenju_lite/README.md#一次真实手册问答)**：用 nice!nano 键盘控制器的官方手册实测一次 DeepSeek Flash，答出要找的 `NICENANO` 盘和 `.uf2` 文件应放的位置，两处都能回到原文。公开代码可无 Key 复跑检索、引文核对和脚本测试，不包含这次真实调用入口。下方仍是原 Kotaemon 网页版及其检索指标。
 
+> **[文据 Web｜Windows 开发预览](web-preview/README.md)**：在本机把 Word、文字版 PDF 和 Markdown 加入资料夹，查原文、看带出处的步骤卡，也可换版撤回和备份恢复。不需要模型密钥；与 Lite 并行。
+
 ![文据的中文回答及两处行内引用，右栏高亮 HTTPX 原文](docs/images/chinese-qa.png)
 
 ## 核心实现
