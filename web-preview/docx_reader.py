@@ -8,11 +8,12 @@ from uuid import uuid4
 
 from docx_text import DocxError, ParsedDocx, format_help, parse_docx, selected_bytes
 from local_manual import NODE_NAME, create_only, fixed_windows_path, import_file, opened
+from model_context import docx_model_context,markdown_model_context,pdf_model_context
 from pdf_reader import PdfCitation, PdfDocument, PdfReaderSupport, PdfTurn, pdf_scope
 from thin_reader import (
     ERRORS, Citation, Document, ImportView, SearchView, SourceView, Turn,
 )
-from term_lookup import Lookup, MatchReason, read_with_fallback
+from term_lookup import Lookup, MatchReason, identifier_codes, read_with_fallback
 from wenju import digest, need
 
 ORIGINAL = "original.docx"
@@ -193,11 +194,23 @@ class MixedReader(PdfReaderSupport):
             title = f"找到 {count} 条可定位的原文（不是模型回答）。"
         return title + (" " + result.note if result.note else "")
 
+    def bound_model_context(self,document):
+        if isinstance(document,PdfDocument):
+            _,_,lines=self._bound_pdf(document)
+            return pdf_model_context(lines,document.pages)
+        if isinstance(document,DocxDocument):
+            _,_,parsed=self._bound_docx(document)
+            return docx_model_context(parsed)
+        _,_,lines=self._bound_snapshot(document)
+        return markdown_model_context(lines)
+
     def _lookup_markdown(self, document: Document, query: str, *, require_same_ids=False,
-                         evidence_filter=None) -> SearchView:
+                         evidence_filter=None,inherit_model=False) -> SearchView:
         index, profile, lines = self._bound_snapshot(document)
+        model=markdown_model_context(lines) if inherit_model and len(identifier_codes(query))==1 else None
         result = read_with_fallback(index, profile, query, section_for_line=markdown_sections(lines),
-                                    require_same_ids=require_same_ids, evidence_filter=evidence_filter)
+                                    require_same_ids=require_same_ids,evidence_filter=evidence_filter,model_context=model,
+                                    english_bridge_lines=lines if inherit_model else None)
         if result.state != "excerpts_available":
             return self._failure(result, docx=False)
         refs = []
@@ -216,23 +229,25 @@ class MixedReader(PdfReaderSupport):
                           MatchedTurn(document, query, uuid4().hex, tuple(refs), tuple(reasons)))
 
     def search(self, document: Document | None, query: str | None, *, require_same_ids=False,
-               evidence_filter=None) -> SearchView:
+               evidence_filter=None,inherit_model=False) -> SearchView:
         if document is None:
             return super().search(document, query)
         q = query or ""
         try:
             if isinstance(document, PdfDocument):
-                return self._lookup_pdf(document, q, require_same_ids=require_same_ids, evidence_filter=evidence_filter)
+                return self._lookup_pdf(document,q,require_same_ids=require_same_ids,evidence_filter=evidence_filter,inherit_model=inherit_model)
             if not isinstance(document, DocxDocument):
-                return self._lookup_markdown(document, q, require_same_ids=require_same_ids, evidence_filter=evidence_filter)
+                return self._lookup_markdown(document,q,require_same_ids=require_same_ids,evidence_filter=evidence_filter,inherit_model=inherit_model)
             index, profile, parsed = self._bound_docx(document)
 
             def section(line: int) -> tuple[str, ...]:
                 mapping = parsed.line_to_paragraph
                 return mapping[line - 1].section_path if type(line) is int and 1 <= line <= len(mapping) else ()
 
+            model=docx_model_context(parsed) if inherit_model and len(identifier_codes(q))==1 else None
             result = read_with_fallback(index, profile, q, section_for_line=section,
-                                        require_same_ids=require_same_ids, evidence_filter=evidence_filter)
+                                        require_same_ids=require_same_ids,evidence_filter=evidence_filter,model_context=model,
+                                        english_bridge_lines=parsed.index_lines if inherit_model else None)
             if result.state != "excerpts_available":
                 return self._failure(result, docx=True)
             # Several mapped lines can belong to one paragraph. Keep its best

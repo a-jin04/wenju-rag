@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 
 from local_manual import canonical, create_only, fixed_windows_path
 from local_trial_policy import LocalOnlyDocuments
+from qa_daily_bridge import DailyAnswerBridge
 from loopback_diagnostics import emit_failure
 from preview_support import (HOST, ORIGIN, PORT, PORT_CHOICE, PreviewError, PreviewLoop, child, load_existing_packages,
                              offline_environment, restrict_preview, runtime_home)
@@ -58,10 +59,10 @@ class PreviewHeaders:
         await self.inner(scope, receive, guarded_send)
 
 
-def app_graph(gr, store, upload_root):
+def app_graph(gr, store, upload_root, *, answer_exchange=None):
     from gradio.routes import App
 
-    page = make_shelf_page(store, upload_root, gr)
+    page = make_shelf_page(store, upload_root, gr, answer_exchange=answer_exchange)
     page.theme = gr.themes.Base(font=["system-ui", "sans-serif"], font_mono=["Consolas", "monospace"])
     # Match the pinned Gradio launcher's local theme setup, without reading optional
     # launch-time custom CSS/head paths or opening its network server.
@@ -95,7 +96,7 @@ async def initialize_embedded_browser(page):
 
 
 
-async def lifecycle(server, page, listener, control: Path, timeout: int):
+async def lifecycle(server, page, listener, control: Path, timeout: int, housekeeping=None):
     start = time.monotonic()
     ready = control / "ready.json"
     stop = control / "stop"
@@ -104,6 +105,7 @@ async def lifecycle(server, page, listener, control: Path, timeout: int):
     async def watch():
         nonlocal ended
         notified = False
+        next_housekeeping=time.monotonic()+5
         while not server.should_exit:
             if server.started and not notified:
                 create_only(ready, canonical({"pid": os.getpid(), "host": HOST, "port": PORT,
@@ -120,6 +122,13 @@ async def lifecycle(server, page, listener, control: Path, timeout: int):
                 page._queue.close()
                 server.should_exit = True
                 return
+            if housekeeping is not None and time.monotonic()>=next_housekeeping:
+                next_housekeeping=time.monotonic()+5
+                try:
+                    housekeeping()
+                except (OSError,*ERRORS):
+                    # Losing an optional cleanup check cannot interrupt local lookup.
+                    pass
             await asyncio.sleep(0.06)
 
     monitor = asyncio.create_task(watch())
@@ -140,7 +149,7 @@ async def lifecycle(server, page, listener, control: Path, timeout: int):
         raise PreviewError("the preview did not start")
 
 
-def main(argv=None, *, managed_workbench=False) -> int:
+def main(argv=None, *, managed_workbench=False, _offline_acceptance_factory=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--dry-run", action="store_true", help="build the app without touching any socket")
@@ -176,17 +185,29 @@ def main(argv=None, *, managed_workbench=False) -> int:
             if arg.restored is not None:
                 profile = existing_restored(profile, arg.restored)
             store = ShelfStore(profile)
-            page, app = app_graph(gr, store, uploads)
+            answer_exchange = None
+            if _offline_acceptance_factory is not None:
+                # Internal dependency injection only: production CLI cannot enable this.
+                if (not managed_workbench or work.name != "r21-edge-app" or
+                        arg.restored or not arg.serve_local or PORT != 17864):
+                    raise PreviewError("the offline fixture requires the verified disposable local test")
+                answer_exchange = _offline_acceptance_factory(work)
+                if getattr(answer_exchange,"synthetic_case_only",False) is not True:
+                    raise PreviewError("the app may only attach the fixed synthetic browser fixture")
+            elif arg.restored is None:
+                # Queue plumbing is entirely local. No helper or credential is started/read here.
+                answer_exchange = DailyAnswerBridge(const)
+            page, app = app_graph(gr, store, uploads, answer_exchange=answer_exchange)
             cfg = uvicorn.Config(app, host=HOST, port=PORT, workers=1, interface="asgi3",
                                  loop="none", http="h11", ws="none", lifespan="on",
                                  access_log=False, log_level="warning", proxy_headers=False,
                                  timeout_graceful_shutdown=5, server_header=False)
             cfg.load()
             versions = {"gradio": gr.__version__, "uvicorn": uvicorn.__version__, "pypdf": pdf.__version__}
-            return page, uvicorn.Server(cfg), versions
+            return page, uvicorn.Server(cfg), versions, getattr(answer_exchange,"sweep_expired",None)
 
         with asyncio.Runner(loop_factory=PreviewLoop) as runner:
-            page, server, versions = runner.run(assemble())
+            page, server, versions, housekeeping = runner.run(assemble())
             if arg.dry_run:
                 out = {"state": "dry_ready", "origin_unbound": ORIGIN, **versions,
                        "profile_mode": "existing_restored" if arg.restored is not None else "ordinary",
@@ -205,7 +226,7 @@ def main(argv=None, *, managed_workbench=False) -> int:
                     stage = "set_nonblocking"
                     listener.setblocking(False)
                     stage = "serve"
-                    runner.run(lifecycle(server, page, listener, const, arg.limit_seconds))
+                    runner.run(lifecycle(server, page, listener, const, arg.limit_seconds, housekeeping))
             except OSError as exc:
                 if stage == "serve":
                     raise

@@ -176,7 +176,12 @@ class Shelf:
             return self._search_two_features(scope, query, parts)
         features = requested_features(query)
         accept = (lambda line: original_mentions_features(line, features)) if features else None
-        code_note = (" 明确的编号需在原句中核对，不用相近编号代替。" if strict_codes else "")
+        if not strict_codes:
+            code_note=""
+        elif mode=="single" and len(strict_codes)==1:
+            code_note=" 型号从原句或所选资料明确的标题核对，不用相近型号代替。"
+        else:
+            code_note=" 明确的编号需在原句中核对，不用相近编号代替。"
         topic_note = feature_note(features)
         try:
             with self.store.tx() as db:
@@ -200,7 +205,7 @@ class Shelf:
                     item = _item(row)
                     try:
                         document = self.store.document(row)
-                        found = engine.search(document, query, require_same_ids=True, evidence_filter=accept)
+                        found = engine.search(document,query,require_same_ids=True,evidence_filter=accept,inherit_model=mode=="single")
                         if found.turn is not None:
                             actual = found.turn
                             need(found.state == "excerpts_available" and actual.document == document

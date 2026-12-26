@@ -7,6 +7,7 @@ from docx_reader import citation_reason
 from pdf_text import MAX_PDF_BYTES
 from shelf import Shelf, collection_scope
 from shelf_backup import backup, blocked_area, restore_named
+from shelf_answer_page import AnswerPanel
 from shelf_copy import quote, steps_from_verified_turn
 from shelf_store import ALL, MAX_ITEMS, ShelfStore, replacement_scope
 from thin_reader import ERRORS
@@ -15,7 +16,7 @@ WAIT = "先明确选择一份资料或全部，再找原文。"
 SOURCE = "点一条出处看原句和上下文。"
 
 
-def make_shelf_page(store: ShelfStore, upload_root: Path, gr):
+def make_shelf_page(store: ShelfStore, upload_root: Path, gr, *, answer_exchange=None):
     service = Shelf(store)
 
     def listing():
@@ -40,7 +41,7 @@ def make_shelf_page(store: ShelfStore, upload_root: Path, gr):
         active_turn = gr.State(None)
         gr.Markdown("# 文据 · 本机资料夹\n"
                     "手动加入你选的资料。本机保留导入快照和索引，重开不用重复导入。"
-                    "不同文件的出处分开显示；不生成模型回答，不做 OCR。")
+                    "不同文件的出处分开显示；找原文不调用模型，不做 OCR。")
         with gr.Row(equal_height=False):
             with gr.Column(scale=3, min_width=320):
                 up = gr.File(label="加入资料：DOCX、文字版 PDF 或 UTF-8 Markdown",
@@ -116,6 +117,7 @@ def make_shelf_page(store: ShelfStore, upload_root: Path, gr):
                                          interactive=False, buttons=["copy"], elem_id="shelf-copy-origin")
                 copy_card = gr.Textbox(label="复制完整步骤卡和逐条出处", lines=6, max_lines=11, visible=False,
                                        interactive=False, buttons=["copy"], elem_id="shelf-copy-steps")
+                answer_panel = AnswerPanel(gr, service, answer_exchange)
 
         def options(values=(), key=None):
             return gr.update(choices=list(values), value=key, visible=bool(values), interactive=bool(values))
@@ -130,7 +132,7 @@ def make_shelf_page(store: ShelfStore, upload_root: Path, gr):
 
         def cleared(message=WAIT, per_file="", picks=()):
             return (None, message, per_file, gr.update(value="", visible=False), options(), SOURCE,
-                    "", "", "", copy_box(), copy_box(), *section_controls(picks))
+                    "", "", "", copy_box(), copy_box(), *section_controls(picks), *answer_panel.clear())
 
         def updated(message, old_scope=None, mutation=False):
             try:
@@ -190,7 +192,8 @@ def make_shelf_page(store: ShelfStore, upload_root: Path, gr):
         def reread_shelf():
             return updated("已刷新本机资料夹，请选择本次检索的范围。")
 
-        def scope_or_query_changed():
+        def scope_or_query_changed(answer_ticket):
+            answer_panel.cancel_pending(answer_ticket)
             return cleared("范围或问题已改，选择「找原文」或「找操作步骤」。")
 
         def render_result(selected_scope, query, result):
@@ -208,7 +211,7 @@ def make_shelf_page(store: ShelfStore, upload_root: Path, gr):
             return (turn, result.message, per_file, gr.update(value=presentation, visible=True),
                     options(labels, labels[0][1]), first.label, citation_reason(head.turn, head.offset).label,
                     head.citation.excerpt, first.body, copy_box(quote(head)),
-                    copy_box(steps_from_verified_turn(turn)), *section_controls())
+                    copy_box(steps_from_verified_turn(turn)), *section_controls(), *answer_panel.clear())
 
         def find_original(selected_scope, query):
             if selected_scope == ALL:
@@ -239,7 +242,7 @@ def make_shelf_page(store: ShelfStore, upload_root: Path, gr):
                     copy_box(quote(hit)), copy_box(steps_from_verified_turn(turn)))
 
         result_outputs = [active_turn, status, notes, previews, choices, location, reason, current, context,
-                          copy_source, copy_card, topic_options, go_section]
+                          copy_source, copy_card, topic_options, go_section,*answer_panel.outputs]
         menu_outputs = [cards,operation,scope,removal,replace_old,undo_choice,*result_outputs]
         serial = dict(concurrency_id="wenju-shelf-local", concurrency_limit=1,
                       show_progress="hidden", api_visibility="private")
@@ -252,13 +255,14 @@ def make_shelf_page(store: ShelfStore, upload_root: Path, gr):
         unpack_button.click(restore_backup, [unpack_file, unpack_name], [unpack_result], **serial)
         refresh.click(reread_shelf, [], menu_outputs, **serial)
         page.load(reread_shelf, [], menu_outputs, **serial)
-        scope.input(scope_or_query_changed, [], result_outputs, **serial)
-        phrase.input(scope_or_query_changed, [], result_outputs, **serial)
+        scope.input(scope_or_query_changed, [answer_panel.ticket], result_outputs, **serial)
+        phrase.input(scope_or_query_changed, [answer_panel.ticket], result_outputs, **serial)
         gr.on(triggers=[find.click, phrase.submit], fn=find_original, inputs=[scope, phrase],
               outputs=result_outputs, **serial)
         # Let the shelf report a stale selection without a component-level error.
         find_card.click(find_steps, [scope, phrase], result_outputs, preprocess=False, **serial)
         go_section.click(open_section, [scope,phrase,topic_options],result_outputs,preprocess=False,**serial)
+        answer_panel.connect(scope,phrase,serial)
         choices.input(show_source, [scope, phrase, active_turn, choices],
                       [location, reason, current, context, copy_source, copy_card],
                       preprocess=False, **serial)

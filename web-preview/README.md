@@ -1,72 +1,42 @@
-# 文据 Web · Windows 开发预览
+# 文据工作台 · Windows
 
-把本机的 Word、文字版 PDF、Markdown 加到资料夹，用日常问法找回原文。结果会标出文件名和真实页码、正文段落或行号。选择一份手册及一个小节后，文据能把顺序明确的操作列成步骤卡，每一步都能点回原文；找不到或顺序不清时，不拼出一套步骤。
+把 Word（.docx）、有文字层的 PDF 和 Markdown 加入本机书架，用中文查原文。结果可以点回原文件的页码、正文段落或行号。选中英文手册时，也可以用中文查部分常见设备说明；近似型号或条件对不上时，不把别处的内容当成答案。
 
-这个目录与[文据 Lite](../README.md)并行，不会替换 Lite。Web 版包含多份资料搜索、换版与最近一次撤回、备份及恢复；不调用模型，不做扫描件 OCR。
+**日常使用从这里开始。** Lite、旧 Kotaemon 网页和原 Web 开发预览保存在项目历史中，不是并行的上手选项。
 
-## 第一次准备
+## 第一次打开
 
-用 **Windows x64、CPython 3.11**，在一个新的预览目录打开 PowerShell。精确验收环境是下方列明的 3.11.1；较新的 3.11 可先按这套步骤检查，但尚未实测，不必为了预览降级日常 Python。
+1. 将 Windows 发布 ZIP 解压到一个新的本机目录，不要覆盖旧版。首次启动会自行创建运行目录；不用手工创建，也不要把旧版的资料目录复制进去。
+2. 准备已有的 **Windows x64 / CPython 3.11** 环境和锁定依赖。本次实测是 CPython **3.11.1**、Gradio **6.34.0**、Uvicorn **0.58.0** 和 pypdf **7.4.2**。ZIP 不内附依赖，也不会自动下载安装。没有这些依赖时，参见下方的依赖准备。
+3. 双击本目录的 **启动文据.cmd**，再打开终端显示的本机地址。结束时用 **退出文据.cmd**，它不强停其他程序。默认地址是 http://127.0.0.1:7864 。若端口被占用或 Windows 保留，在本目录的 **localhost-port.txt** 里写一个已确认可用的端口数字；文据不会自行换端口，只监听本机。
+4. 加入并选中 [合成英文手册](examples/r26-synthetic-indicators.md)，问「ZX-640 的琥珀色灯在闪代表什么？」。点原文可看到第 **5** 行；把型号改为 ZX-641，原文应变为第 **11** 行。随附的合成 Word 和 PDF 可以用来试段落、页码定位。
 
-**1. 创建只属于此目录的 Python 环境。** 之前建过环境时，用新的解压目录，不要覆盖原环境：
+## 书架和问答
 
-```powershell
-if (Test-Path .\.venv) { throw '已有 .venv，请改用新的预览目录。' }
-py -3.11 -I -B -c "import struct, sys; print(sys.version.split()[0], struct.calcsize('P') * 8)"
-if ($LASTEXITCODE -ne 0) { throw '请先准备 Windows x64 的 CPython 3.11。' }
-# 确认上一行输出 3.11.x 64。
-py -3.11 -I -B -m venv .venv
-if ($LASTEXITCODE -ne 0) { throw '创建独立环境失败。' }
-$Python = '.\.venv\Scripts\python.exe'
-```
+- 可选一本或多本资料查找，支持带出处的步骤卡、换版与撤回。不完整的步骤不会被补写。扫描件 OCR 未包含；找不到不等于资料一定没写。
+- 默认只在本机找原文，不需要 Key。可选模型问答与查原文分开：手动启用、预览本次要发送的问题和必要片段、明确确认后，已配好的独立助手才可向模型服务发请求。未配好或回答失败，仍可查本机原文。本次修复未新增付费模型验收。
 
-**2. 从官方 PyPI 取锁定的 wheel。** 发布前核对了 53 个 UI wheel 和 1 个 PDF wheel 的官方文件名、平台和 SHA-256，源码不内附依赖。只有准备依赖时需要联网，不涉及你的文档。若下载与使用不在同一台机器，也可把已校验的两个 wheel 目录带到本机。校验不匹配或缺包就停，不要删掉哈希或随意换版本。
+## 备份、迁移与回退
 
-```powershell
-$oldPipConfig = $env:PIP_CONFIG_FILE
-$env:PIP_CONFIG_FILE = 'NUL'
-$download = @('--isolated', '--disable-pip-version-check', 'download',
-              '--index-url', 'https://pypi.org/simple', '--only-binary=:all:',
-              '--no-deps', '--no-cache-dir', '--require-hashes')
-try {
-    & $Python -I -B -m pip @download --dest .\.wheelhouse\ui -r .\requirements-ui.sha256.txt
-    if ($LASTEXITCODE -ne 0) { throw 'UI 依赖下载或校验失败。' }
-    & $Python -I -B -m pip @download --dest .\.wheelhouse\pdf -r .\requirements-pdf.lock
-    if ($LASTEXITCODE -ne 0) { throw 'PDF 依赖下载或校验失败。' }
-} finally {
-    $env:PIP_CONFIG_FILE = $oldPipConfig
-}
-```
+新版先用自己的书架，不自动搬运历史数据。只有工作台生成的 **.wenju.zip 原文备份**适用本版恢复，已验证合成 Word/Markdown 样例。恢复写入新的资料夹，不覆盖当前资料夹，成功也不会自动切换。**备份含原文，不要上传或分享。** 原 Kotaemon、Lite 的索引及历史记录没有证明可以直接导入；可以在新版重新添加自己的原文件。需要回退时仍用原来那套入口和资料目录。
 
-**3. 断网也可以完成安装和自检。** 安装器再次检查锁定文件，只用选中的本地 wheel，UI 包放在 `.venv`，PDF 包放在 `_deps/pdf`。在同一个 PowerShell 接着运行：
+## 依赖准备和验收边界
 
-```powershell
-& $Python -I -B -X utf8 .\install_offline.py ui .\.wheelhouse\ui
-if ($LASTEXITCODE -ne 0) { throw 'UI 依赖离线安装失败。' }
-& $Python -I -B -X utf8 .\install_offline.py pdf .\.wheelhouse\pdf
-if ($LASTEXITCODE -ne 0) { throw 'PDF 依赖离线安装失败。' }
-& $Python -I -B -X utf8 .\install_offline.py check
-if ($LASTEXITCODE -ne 0) { throw '依赖自检失败。' }
-& $Python -I -B -X utf8 .\verify_installed.py
-if ($LASTEXITCODE -ne 0) { throw '合成样例自检失败。' }
-```
+已有环境不在解压目录的 .venv 时，在本目录的 PowerShell 指定已有依赖，再走同一个启动入口。退出时在**同一 PowerShell**运行退出脚本，沿用相同环境设置。
 
-复现实验环境时，原步骤是在已有的 **CPython 3.11.1 x64** 上用 `py -3.11 -I -B -m venv --without-pip .venv`，再以那个目录的 Python 执行 `-I -B -X utf8 .\install_offline.py bootstrap`，用 Python 自带的 **pip 22.3.1 / setuptools 65.5.0** 建立空环境，随后离线安装相同的 53 个 UI wheel 及 pypdf 7.4.2。只有这个精确环境适用 `install_offline.py provenance` 的固定版本检查。无需在其他环境运行 `bootstrap` 或 `provenance`。
+~~~powershell
+$env:WENJU_PYTHON_EXE = '<现有 venv>\Scripts\python.exe'
+$env:WENJU_GRADIO_SITE = '<现有 venv>\Lib\site-packages'
+$env:WENJU_PDF_SITE = '<已准备的 pypdf 目录>'
+& .\启动文据.cmd
+~~~
 
-## 启动、试用和退出
+依赖版本和哈希见本目录的约束和锁文件。尚无依赖时，可参考 [在已有 Windows 上准备锁定依赖](https://github.com/a-jin04/wenju-rag/blob/4e71dd0b225501348f2f253388e53b93edcfba17/web-preview/README.md#第一次准备)，只参考依赖准备，不必改用旧版。不要把依赖路径写成系统全局设置。
 
-1. 双击 **启动文据.cmd**，或在此目录的 PowerShell 运行 `.\启动文据.cmd`。它只监听 `127.0.0.1`，不公开共享、不启用 Gradio 遥测、不自动打开浏览器。把终端显示的本机地址打开。
-2. 先用 [examples](examples/) 的自制样例。加入 PDF 后问「待机时无响应」，点击结果可看到原文在**第 3 页**。第 2 页没有可提取文字，会明确提示未索引。加入 Markdown 步骤样例，选中这份手册，问「测试页怎么打」，选小节后可逐步打开原文。
-3. 结束时双击 **退出文据.cmd**。它只核对并停止本次由启动器记录的本机服务。资料夹保留在本地，再次启动可继续使用。
+| 已验 | 范围 |
+| --- | --- |
+| Windows 上真实 Edge | 向合成英文资料提中文问题、点回原文、区分相近型号，未确认不发送。问答回调用的离线替身，不算真实模型；本次修复只改运行目录准备和冷退出。 |
+| 本次启动修复 | 同一套既有 Windows 依赖，从没有运行目录的解压副本走启动、退出、独立书架恢复和回退的无监听干跑。 |
+| 不作保证 | 未在全新 Windows 上安装，也未测其他系统和你的资料。合成用例不能当作普遍准确率，旧版 HTTPX 实验指标也不是本版效果。 |
 
-未配置时用 **7864**。如果 Windows 保留了 7864，或已有程序监听，文据会停止并提示，不会自动换端口或关闭别的进程。在本目录新建 `localhost-port.txt`，只写一个明确选定的端口数字（1024–65535），保存后重启。**17864 是此次实测用的端口，不是新默认，也不保证在你的电脑上空闲。** 无论选哪个端口，都只绑定 `127.0.0.1`。
-
-默认资料写在此目录的 `runs/my-workbench`。更换或移除当前资料只改变程序保存的快照和索引，不改原文件。备份**含原文**，只在本机保管；恢复写入新的空资料夹，不覆盖也不会自动切换当前资料夹。分享这个预览时，只分享发布包，不转发自己的 `runs/`、备份、临时文件或环境目录。
-
-## 验收范围
-
-- **已验：** 在现有 Windows 的新建、不继承全局包的 CPython 3.11.1 环境，从锁定 wheel 离线安装。Word、文字 PDF、Markdown 三种合成资料通过无监听的实际 SQLite 检索自检。
-- **已验：** 在同一台 Windows 用真实、独立 Edge 验了两条主流程：上传合成 Word/PDF、检索并点击原文与步骤出处；换版、撤回、备份、恢复到新资料夹、重启复用和退出。网页请求都在本机；这不是对 Edge 自身后台网络的系统级隔离承诺。
-- **未验：** 全新 Windows、较新的 Python 3.11 补丁版、其他系统或你的真实资料。没有扫描件 OCR，没有生成式问答；没有文字、检索没命中或步骤不完整，并不表示资料里一定没有答案。
-
-`SHA256SUMS.txt` 列出本预览内容的字节校验值，不包含它自身。
+[许可证](LICENSE) · [第三方说明](THIRD_PARTY_NOTICES.md) · [包内文件校验](SHA256SUMS.txt)

@@ -27,11 +27,27 @@ class PreviewError(RuntimeError):
     """An expected preview boundary or setup refusal."""
 
 
+def runtime_root(*, create=False) -> Path:
+    """Inspect or create only this installation's own ordinary runs directory."""
+    root = fixed_windows_path(RUNS, last_may_be_missing=True)
+    if create and not root.exists():
+        root.mkdir(exist_ok=True)
+        # Recheck after mkdir, including when a second launcher got there first.
+        root = fixed_windows_path(root)
+    if root.exists():
+        need(root.is_dir(), "preview_runs_not_a_directory")
+    return root
+
+
 def runtime_home(path: Path, *, create=False) -> Path:
-    checked = fixed_windows_path(path.absolute(), last_may_be_missing=create)
-    need(checked.parent == RUNS and checked.name not in {"", ".", ".."}, "preview_run_must_be_direct_child_of_runs")
+    candidate = path.absolute()
+    need(candidate.parent == RUNS and ".." not in candidate.parts and candidate.name not in {"", ".", ".."},
+         "preview_run_must_be_direct_child_of_runs")
+    root = runtime_root(create=create)
+    checked = fixed_windows_path(root / candidate.name, last_may_be_missing=create)
     if create and not checked.exists():
-        checked.mkdir()
+        checked.mkdir(exist_ok=True)
+        checked = fixed_windows_path(checked)
     need(checked.is_dir(), "preview_runtime_not_a_directory")
     return checked
 
@@ -102,7 +118,10 @@ def offline_environment(private_root: Path, uploads: Path):
     for k in ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN", "GRADIO_API_KEY", "OPENAI_API_KEY",
               "OPENAI_BASE_URL", "DEEPSEEK_API_KEY", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY",
               "http_proxy", "https_proxy", "all_proxy", "GRADIO_ROOT_PATH"):
-        os.environ.pop(k, None)
+        try:
+            del os.environ[k]  # Remove by name without materializing a value.
+        except KeyError:
+            pass
     os.environ.update(env)
     socket.gethostname = lambda: "wenju-loopback"
     v = sys.getwindowsversion()

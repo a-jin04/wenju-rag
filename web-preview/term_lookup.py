@@ -7,11 +7,12 @@ This is not semantic validation, reasoning, or text generation.
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import re
 import unicodedata
 
 from ask import reading_packet
+from manual_english_bridge import unique_original
 from wenju import need
 
 # Deliberate wording equivalences, not general related keywords or translations.
@@ -69,6 +70,9 @@ class MatchReason:
     matching_words: tuple[str, ...] = ()
     scenario_words: tuple[str, ...] = ()
     scenario_origin: str = ""
+    model_origin: str = ""
+    model_anchor_line: int | None = None
+    bridge_labels: tuple[str,...] = ()
 
     @property
     def label(self) -> str:
@@ -78,7 +82,9 @@ class MatchReason:
             return "步骤依据：编号来自 Word 自动列表；这一段正文未改写。"
         if self.mode == "procedure_context":
             return "这是所选小节的原文片段，不代表有一套完整步骤。"
-        if self.mode == "alias":
+        if self.mode == "bilingual_scoped":
+            text="本机中英术语核对："+"、".join(self.bridge_labels)+"。原句没有翻译或补写。"
+        elif self.mode == "alias":
             text = f"近义词命中：你写「{self.query_phrase}」，原文写「{self.source_phrase}」。只表示找到原文。"
         elif self.query_phrase:
             text = f"原词命中：原文包含「{self.query_phrase}」。"
@@ -88,13 +94,16 @@ class MatchReason:
             text = "原词检索：本段包含与问题原词匹配的字词。"
         if self.scenario_words:
             text += f" 场景依据（{self.scenario_origin}）：" + "、".join(f"「{x}」" for x in self.scenario_words) + "。"
+        if self.model_origin:
+            text += f" 型号根据{self.model_origin}核对，摘录没有补写型号。"
         return text
 
     def packet(self) -> dict:
         return {"mode": self.mode, "query_phrase": self.query_phrase or None,
                 "source_phrase": self.source_phrase or None, "matching_words": list(self.matching_words),
                 "scenario_words": list(self.scenario_words), "scenario_origin": self.scenario_origin or None,
-                "label": self.label}
+                "model_origin": self.model_origin or None,"model_anchor_line":self.model_anchor_line,
+                "bridge_labels":list(self.bridge_labels),"label": self.label}
 
 
 @dataclass(frozen=True)
@@ -145,10 +154,10 @@ def _constraints(text: str) -> dict[str, tuple[str, ...]]:
             "scenario": tuple(modes)}
 
 
-def _satisfies(excerpt: str, constraints: dict[str, tuple[str, ...]], headings: tuple[str, ...] = ()
-               ) -> tuple[tuple[str, ...], str] | None:
+def _satisfies(excerpt: str, constraints: dict[str, tuple[str, ...]], headings: tuple[str, ...] = (),
+               *, verified_model=False) -> tuple[tuple[str, ...], str] | None:
     available = _constraints(excerpt)
-    if not all(set(constraints[key]) <= set(available[key]) for key in ("model", "measure")):
+    if not all(set(constraints[key]) <= set(available[key]) for key in (("measure",) if verified_model else ("model", "measure"))):
         return None
     required = constraints["scenario"]
     if not required:
@@ -198,18 +207,22 @@ def _matching_words(entry: dict) -> tuple[str, ...]:
     return tuple(sorted(words, key=lambda word: (-len(word), word))[:4])
 
 
-def _any_literal(packet: dict) -> Lookup:
-    return Lookup(packet["state"], tuple(Selected(x, MatchReason(matching_words=_matching_words(x)))
-                                         for x in packet["citations"]),
+def _with_model(reason, proof):
+    return replace(reason,model_origin=proof.reason,model_anchor_line=proof.anchor_line) if proof and proof.reason else reason
+
+
+def _any_literal(packet: dict, model_binding=None) -> Lookup:
+    return Lookup(packet["state"], tuple(Selected(x, _with_model(MatchReason(matching_words=_matching_words(x)),
+                                         model_binding(x) if model_binding else None)) for x in packet["citations"]),
                   bool(packet.get("weak_literal_match")))
 
 
 def _anchored_entry(entry: dict, phrases: tuple[str, ...], reason_mode: str, typed: str,
                     constraints: dict[str, tuple[str, ...]], section_for_line: Callable[[int], tuple[str, ...]] | None,
-                    guards=()) -> Selected | None:
+                    guards=(), model_proof=None) -> Selected | None:
     exact = normalized(entry["excerpt"])
     headings = section_for_line(entry["line_start"]) if constraints["scenario"] and section_for_line else ()
-    fit = _satisfies(exact, constraints, headings)
+    fit = _satisfies(exact, constraints, headings,verified_model=model_proof is not None)
     if fit is None:
         return None
     if guards:
@@ -220,10 +233,10 @@ def _anchored_entry(entry: dict, phrases: tuple[str, ...], reason_mode: str, typ
     phrase = next((x for x in phrases if _occurrences(exact, x, allow_rejected=bool(guards))), None)
     if not phrase:
         return None
-    return Selected(entry, MatchReason(reason_mode, typed or phrase, phrase, _matching_words(entry), *fit))
+    return Selected(entry, _with_model(MatchReason(reason_mode, typed or phrase, phrase, _matching_words(entry), *fit),model_proof))
 
 
-def _probe(index, profile, query, phrases, reason_mode, typed, constraints, section_for_line, guards=(), permit=None
+def _probe(index, profile, query, phrases, reason_mode, typed, constraints, section_for_line, guards=(), permit=None,model_binding=None
            ) -> tuple[dict, tuple[Selected, ...]]:
     reason_cache = {}
 
@@ -232,7 +245,8 @@ def _probe(index, profile, query, phrases, reason_mode, typed, constraints, sect
             return False
         key = (entry["file"], entry["line_start"], entry["excerpt_sha256"])
         if key not in reason_cache:
-            selected = _anchored_entry(entry, phrases, reason_mode, typed, constraints, section_for_line, guards)
+            selected = _anchored_entry(entry, phrases, reason_mode, typed, constraints, section_for_line, guards,
+                                       model_binding(entry) if model_binding else None)
             reason_cache[key] = selected.reason if selected else None
         return reason_cache[key] is not None
 
@@ -251,31 +265,42 @@ def identifier_codes(text: str) -> frozenset[str]:
     return frozenset(MODEL_ID.findall(normalized(text)))
 
 
-def read_with_fallback(index, profile, original_query: str,
+def _read_literal_with_fallback(index, profile, original_query: str,
                        *, section_for_line: Callable[[int], tuple[str, ...]] | None = None,
                        require_same_ids: bool = False,
-                       evidence_filter: Callable[[str], bool] | None = None) -> Lookup:
+                       evidence_filter: Callable[[str], bool] | None = None,
+                       model_context=None) -> Lookup:
     if not 1 <= len(original_query.strip()) <= 500:
         return _any_literal(_packet(index, profile, original_query))
 
     query = normalized(original_query)
     codes = identifier_codes(query) if require_same_ids else frozenset()
+    bind=None
+    if len(codes)==1 and model_context is not None:
+        def bind(x):
+            return model_context.binding(x['line_start'],x['excerpt'],codes)
     def qualifies(entry: dict) -> bool:
         line = entry["excerpt"]
-        return ((not codes or identifier_codes(line) == codes)
-                and (evidence_filter is None or evidence_filter(line)))
-    permit = qualifies if codes or evidence_filter is not None else None
+        allow=(bind(entry) is not None) if bind else (not codes or identifier_codes(line)==codes)
+        return allow and (evidence_filter is None or evidence_filter(line))
+    permit=qualifies if codes or evidence_filter is not None else None
+    # The chosen file and its verified structure resolve the model. It must not
+    # independently rank an unrelated line as if it answered the topic.
+    focus_words=MODEL_ID.sub(' ',query).strip() if bind else ''
+    topic=focus_words if any(c.isalnum() for c in focus_words) else original_query
+    if bind and topic==original_query and not any(c.isalnum() for c in focus_words):
+        return _any_literal(_packet(index,profile,original_query,keep_line=lambda e:qualifies(e) and identifier_codes(e['excerpt'])==codes),bind)
     cues = list(PHRASES.finditer(query))
     if not cues:
-        return _any_literal(_packet(index, profile, original_query, keep_line=permit))
+        return _any_literal(_packet(index, profile, topic, keep_line=permit),bind)
 
     guard_words = tuple(dict.fromkeys(GUARDS.findall(_masked(query, cues))))
     exact_terms = tuple(dict.fromkeys(hit.group() for hit in cues))
     constraints = _constraints(query)
     restrained = bool(guard_words or len(exact_terms) != 1 or len(constraints["scenario"]) > 1)
     typed = exact_terms[0]
-    original, exact = _probe(index, profile, original_query, exact_terms, "literal",
-                             "" if restrained else typed, constraints, section_for_line, guard_words, permit)
+    original, exact = _probe(index, profile, topic, exact_terms, "literal",
+                             "" if restrained else typed, constraints, section_for_line, guard_words, permit,bind)
     if original["state"] in ("invalid_request", "execution_failed"):
         return _any_literal(original)
     if restrained:
@@ -289,10 +314,10 @@ def read_with_fallback(index, profile, original_query: str,
 
     # Whole-query ranking can favor a generic passage. Check the original cue
     # itself before considering a replacement, with the same hard constraints.
-    focus = " ".join((typed, *constraints["model"], *constraints["measure"]))
+    focus = " ".join((typed, *(constraints["model"] if not bind else ()), *constraints["measure"]))
     if query.strip() != focus:
         concentrated, exact = _probe(index, profile, focus, (typed,), "literal", typed,
-                                     constraints, section_for_line, permit=permit)
+                                     constraints, section_for_line, permit=permit,model_binding=bind)
         if concentrated["state"] == "execution_failed":
             return _any_literal(concentrated)
         if exact:
@@ -301,9 +326,9 @@ def read_with_fallback(index, profile, original_query: str,
     group = GROUP_BY_PHRASE[typed]
     alternatives = tuple(x for x in group if x != typed)[:ALTERNATE_LIMIT]
     for alternative in alternatives:
-        rewritten = PHRASES.sub(lambda m: alternative if m.group() == typed else m.group(), query)
+        rewritten = PHRASES.sub(lambda m: alternative if m.group() == typed else m.group(), normalized(topic))
         packet, alternate = _probe(index, profile, rewritten, (alternative,), "alias", typed,
-                                   constraints, section_for_line, permit=permit)
+                                   constraints, section_for_line, permit=permit,model_binding=bind)
         if packet["state"] == "execution_failed":
             return _any_literal(packet)
         if alternate:
@@ -317,4 +342,42 @@ def read_with_fallback(index, profile, original_query: str,
     else:
         note = "未找到包含原词或已知近义表达、且能定位的原句。"
     return Lookup("no_citable_excerpt", note=note)
+
+
+def read_with_fallback(index, profile, original_query: str, *, section_for_line=None,
+                       require_same_ids=False,evidence_filter=None,model_context=None,
+                       english_bridge_lines=None) -> Lookup:
+    plain=_read_literal_with_fallback(index,profile,original_query,
+        section_for_line=section_for_line,require_same_ids=require_same_ids,
+        evidence_filter=evidence_filter,model_context=model_context)
+    if (english_bridge_lines is None or plain.state not in {"excerpts_available","no_citable_excerpt"}
+            or (plain.state=="excerpts_available" and not plain.weak)):
+        return plain
+    text=normalized(original_query)
+    codes=identifier_codes(text)
+    if len(codes)>1:
+        return plain
+    if not codes and len({c for x in english_bridge_lines for c in identifier_codes(x)})>1:
+        # A single file may contain multiple models; without a named selection
+        # do not trust a bilingual fallback to choose one of those models.
+        return plain
+    query=MODEL_ID.sub(" ",text)
+    def binding(line,quote):
+        return model_context.binding(line,quote,codes) if model_context is not None and codes else None
+    def check(line,quote):
+        if codes and (binding(line,quote) is None if model_context is not None else identifier_codes(quote)!=codes):
+            return False
+        return evidence_filter is None or evidence_filter(quote)
+    found=unique_original(english_bridge_lines,query,check)
+    if found is None:
+        return plain
+    proof=_packet(index,profile," ".join(found.terms),keep_line=lambda row:
+                 row["line_start"]==found.line and row["excerpt"]==found.quote and check(found.line,found.quote))
+    if proof["state"]!="excerpts_available" or len(proof["citations"])!=1:
+        return plain
+    [entry]=proof["citations"]
+    reason=MatchReason(mode="bilingual_scoped",matching_words=_matching_words(entry),bridge_labels=found.labels)
+    reason=_with_model(reason,binding(found.line,found.quote))
+    return Lookup("excerpts_available",(Selected(entry,reason),),False,
+                  "仅在你明确选中的资料内，用本机术语表核对英文原文。")
 

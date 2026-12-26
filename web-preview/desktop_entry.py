@@ -21,7 +21,7 @@ sys.path.insert(0,str(ROOT))
 from local_manual import canonical, create_only, fixed_windows_path
 from local_port_settings import first_check, owned_ready_binding, valid_port
 from preview_probe import listener_rows
-from preview_support import HOST, ORIGIN, PORT, PORT_CHOICE, ROOT, RUNS, PreviewError, child, runtime_home
+from preview_support import HOST, ORIGIN, PORT, PORT_CHOICE, ROOT, RUNS, PreviewError, child, runtime_home, runtime_root
 from run_local_preview import main as preview
 from thin_reader import ERRORS
 
@@ -265,6 +265,9 @@ def launch(*, dry=False):
 
 def stop():
     path,_=config()
+    if not runtime_root().exists():
+        emit("not_running","这个候选还没有启动过，无需退出。")
+        return 0
     check=fixed_windows_path(path,last_may_be_missing=True)
     if not check.exists():
         emit("not_running","这个候选没有运行中的文据，无需退出。")

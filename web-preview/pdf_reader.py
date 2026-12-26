@@ -7,7 +7,8 @@ from uuid import uuid4
 
 from local_manual import NODE_NAME, create_only, fixed_windows_path, import_file, opened, read_markdown
 from pdf_text import MAX_PDF_PAGES, PageSpan, PdfError, parse_pdf, selected_pdf_bytes
-from term_lookup import MatchReason, read_with_fallback
+from model_context import pdf_model_context
+from term_lookup import MatchReason, identifier_codes, read_with_fallback
 from thin_reader import ERRORS, Citation, Document, ImportView, LocalReader, SearchView, SourceView, Turn
 from wenju import digest, need
 
@@ -137,10 +138,11 @@ class PdfReaderSupport(LocalReader):
         return index, profile, lines
 
     def _lookup_pdf(self, document: PdfDocument, query: str, *, require_same_ids=False,
-                    evidence_filter=None) -> SearchView:
+                    evidence_filter=None,inherit_model=False) -> SearchView:
         index, profile, lines = self._bound_pdf(document)
-        result = read_with_fallback(index, profile, query, require_same_ids=require_same_ids,
-                                    evidence_filter=evidence_filter)
+        model=pdf_model_context(lines,document.pages) if inherit_model and len(identifier_codes(query))==1 else None
+        result = read_with_fallback(index,profile,query,require_same_ids=require_same_ids,
+                                    evidence_filter=evidence_filter,model_context=model,english_bridge_lines=lines if inherit_model else None)
         if result.state == "invalid_request":
             return SearchView("invalid_query", "请输入非空的检索词，最多 500 字符、64 个不同词。")
         if result.state == "no_citable_excerpt":
